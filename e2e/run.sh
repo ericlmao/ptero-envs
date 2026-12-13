@@ -85,7 +85,8 @@ echo "==> Running the checks"
 PANEL_URL="http://127.0.0.1:$PORT" PANEL_CONTAINER="$SERVER" FIXTURES="$FIXTURES" node --test "$ROOT/e2e/checks.mjs"
 
 if [ -n "${E2E_KEEP:-}" ]; then
-    cp "$FIXTURES" "$ROOT/out/fixtures.json"
+    # The checks end by deleting their server, so a kept panel gets a fresh one to look at.
+    panel php /e2e/fixtures.php > "$ROOT/out/fixtures.json"
     echo "The panel stays up on http://127.0.0.1:$PORT. Accounts and tokens are in out/fixtures.json."
     echo "Remove it with: docker rm -f $SERVER $DATABASE && docker network rm $NETWORK"
 fi

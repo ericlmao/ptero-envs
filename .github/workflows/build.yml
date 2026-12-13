@@ -1,0 +1,85 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit, branch or tag to build. Defaults to the triggering commit.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # Keyed by the calling workflow too, so a release build never cancels a push build.
+  group: ${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, test and package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      # The extension builds against the panel's SDK, which is not on npm yet, and its
+      # tests and backend checks run against the panel itself. Set the PANEL_REPOSITORY
+      # and PANEL_REF repository variables to use a fork or another branch.
+      - name: Check out the panel
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PANEL_REPOSITORY || 'pterodactyl/panel' }}
+          ref: ${{ vars.PANEL_REF || '2.0-develop' }}
+          path: .panel
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            ptero-envs/package-lock.json
+            .panel/package-lock.json
+
+      - name: Build the SDK test runtime
+        working-directory: .panel
+        run: npm ci --no-audit --no-fund && npm run sdk:testing
+
+      - name: Install
+        working-directory: ptero-envs
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        working-directory: ptero-envs
+        run: npm run typecheck
+
+      - name: Test
+        working-directory: ptero-envs
+        run: npm test
+
+      - name: Build
+        working-directory: ptero-envs
+        run: npm run build
+
+      # Installs the build into the panel and calls it over HTTP; also lints the PHP and
+      # runs the panel's own package check.
+      - name: Backend checks
+        run: e2e/run.sh
+
+      - name: Package
+        run: |
+          node scripts/package.mjs ptero-envs out
+          cd out/ptero-envs
+          zip -q -r ../ptero-envs.zip .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ptero-envs
+          path: out/ptero-envs.zip
+          if-no-files-found: error

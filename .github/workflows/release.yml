@@ -1,0 +1,57 @@
+name: Release
+
+# Publishes ptero-envs.zip to the release of a tag. The asset name is stable, so the README
+# can link to releases/latest/download/ptero-envs.zip.
+#
+# Runs when a v* tag is pushed. It can also be run by hand for an existing tag, which
+# rebuilds that tag and replaces the asset on its release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build and publish, for example v1.0.1.
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ inputs.tag || github.ref_name }}
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ptero-envs
+          path: artifacts
+
+      - name: Check the tag against the extension's version
+        run: |
+          version=$(unzip -p artifacts/ptero-envs.zip extension.json | jq -r .version)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match the version in extension.json ($version)."
+            exit 1
+          fi
+
+      # The release may already exist (created from the GitHub UI, or by an earlier run):
+      # then only its asset is replaced.
+      - name: Publish the asset
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/ptero-envs.zip --clobber
+          else
+            gh release create "$TAG" artifacts/ptero-envs.zip --title "$TAG" --generate-notes --verify-tag
+          fi
