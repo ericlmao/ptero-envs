@@ -1,0 +1,23 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "ptero-envs",
+    "name": "Custom Environment Variables",
+    "version": "1.0.0",
+    "requires": {
+        "panel": "^2.0.0-dev",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "description": "Add your own environment variables to a server, next to the ones its egg defines.",
+    "icon": "variable",
+    "provider": "PteroEnvs\\PteroEnvsProvider",
+    "autoload": {
+        "PteroEnvs\\": "src"
+    },
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "penv",
+        "views": ["server.startup.variables"]
+    }
+}

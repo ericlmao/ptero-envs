@@ -1,0 +1,5 @@
+# The panel checkout extensions build against (its SDK is not on npm yet).
+/.panel
+# Staged packages and archives from scripts/package.mjs.
+/out/
+*.pteroext
