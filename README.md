@@ -158,3 +158,7 @@ git push origin v1.0.1
 
 The release gets `ptero-envs.zip` attached. To make the zip by hand, build the extension and
 run `node scripts/package.mjs ptero-envs out`, then zip the contents of `out/ptero-envs`.
+
+## License
+
+[GNU General Public License v3.0](LICENSE).

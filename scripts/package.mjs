@@ -96,6 +96,12 @@ for (const name of single) {
     files += 1;
 }
 
+// The license is kept once, at the repository root above the extension; the archive gets a copy.
+if (!exists('LICENSE') && !exists('LICENSE.md') && exists('..', 'LICENSE')) {
+    fs.copyFileSync(path.join(dir, '..', 'LICENSE'), path.join(target, 'LICENSE'));
+    files += 1;
+}
+
 const directories = new Set(['routes', 'database', 'resources', 'dist', 'vendor', ...Object.values(manifest.autoload ?? {})]);
 for (const directory of directories) {
     if (exists(directory)) copy(path.join(dir, directory), path.join(target, directory));
