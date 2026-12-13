@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
+use Pterodactyl\Enum\Permissions;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Server;
 use PteroEnvs\Models\CustomVariable;
@@ -16,13 +17,11 @@ use PteroEnvs\Services\Settings;
 /**
  * A server's custom environment variables. Changes reach the server the next time it starts,
  * which is when Wings reads its configuration from the Panel.
+ *
+ * Access follows the Panel's own startup permissions, the ones that cover the egg's variables.
  */
 class VariableController
 {
-    private const string READ = 'ext.'.Settings::EXTENSION.'.read';
-
-    private const string UPDATE = 'ext.'.Settings::EXTENSION.'.update';
-
     public function __construct(
         private readonly ServerVariables $variables,
         private readonly Settings $settings,
@@ -30,7 +29,7 @@ class VariableController
 
     public function index(Request $request, Server $server): JsonResponse
     {
-        abort_unless($request->user()->can(self::READ, $server), 403, 'You do not have permission to see the custom variables of this server.');
+        abort_unless($request->user()->can(Permissions::StartupRead->value, $server), 403, 'You do not have permission to see the startup variables of this server.');
 
         $variables = CustomVariable::query()->where('server_id', $server->id)->orderBy('key')->get();
         $conflicts = $this->variables->conflicts($server, $variables->pluck('key')->all());
@@ -112,7 +111,7 @@ class VariableController
 
     private function authorizeUpdate(Request $request, Server $server): void
     {
-        abort_unless($request->user()->can(self::UPDATE, $server), 403, 'You do not have permission to change the custom variables of this server.');
+        abort_unless($request->user()->can(Permissions::StartupUpdate->value, $server), 403, 'You do not have permission to change the startup variables of this server.');
     }
 
     /** The variable when it belongs to this server; a 404 otherwise. */

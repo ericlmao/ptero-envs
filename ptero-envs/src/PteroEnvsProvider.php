@@ -35,11 +35,6 @@ class PteroEnvsProvider extends ExtensionProvider
         // routes/server.php -> /api/client/servers/{server}/extensions/ptero-envs
         $this->registerApiRoutes();
 
-        $this->registerPermissions('Custom environment variables of the server.', [
-            'read' => 'See the custom environment variables and their values.',
-            'update' => 'Add, change and delete custom environment variables.',
-        ]);
-
         $this->registerSettings(new ExtensionSettingsDefinition($this->settings(), [
             ExtensionSettingDefinition::make('max_variables', 'max_variables', Settings::DEFAULT_MAX_VARIABLES, ['required', 'integer', 'min:1', 'max:500'])
                 ->label('Custom variables per server')

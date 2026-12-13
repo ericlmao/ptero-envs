@@ -57,15 +57,15 @@ server for it to take effect.
 ### Who can use it
 
 The server's owner and administrators can always see and change custom variables. A subuser
-needs one of the two permissions the extension adds to the subuser editor:
+needs the Panel's own startup permissions, the same ones that cover the egg's variables:
 
 | Permission | Allows |
 | --- | --- |
-| `ext.ptero-envs.read` | Seeing the custom variables and their values. |
-| `ext.ptero-envs.update` | Adding, changing and deleting them. Give it together with `read`. |
+| `startup.read` | Seeing the custom variables and their values. |
+| `startup.update` | Adding, changing and deleting them. Give it together with `startup.read`. |
 
-The Panel's own `startup.read` and `startup.update` permissions do not include custom
-variables, so installing the extension gives no existing subuser a new ability.
+The extension adds no permissions of its own. Installing it lets every subuser who can already
+change a server's startup variables add custom ones to that server.
 
 Values are stored and shown as plain text, like the egg's variables. Anyone who can read the
 variables can read a token kept in one.

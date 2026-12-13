@@ -49,7 +49,7 @@ const errorOf = (response, field = 'key') => {
     return error.detail;
 };
 
-const { owner, admin, reader, editor, startup_only: startupOnly, stranger } = fixtures;
+const { owner, admin, reader, editor, no_startup: noStartup, stranger } = fixtures;
 let token; // id of API_TOKEN
 
 test('a server starts with no custom variables and the default limit', async () => {
@@ -65,9 +65,18 @@ test('requests without access to the server are refused', async () => {
     assert.equal((await call(stranger, 'POST', base(), { key: 'SNEAKY', value: '1' })).status, 404);
 });
 
-test('the startup permissions alone do not give access to custom variables', async () => {
-    assert.equal((await call(startupOnly, 'GET', base())).status, 403);
-    assert.equal((await call(startupOnly, 'POST', base(), { key: 'SNEAKY', value: '1' })).status, 403);
+test('a subuser without the startup permissions is refused', async () => {
+    assert.equal((await call(noStartup, 'GET', base())).status, 403);
+    assert.equal((await call(noStartup, 'POST', base(), { key: 'SNEAKY', value: '1' })).status, 403);
+});
+
+test('the extension adds no permissions of its own', async () => {
+    const response = await call(owner, 'GET', '/api/client/permissions');
+
+    assert.equal(response.status, 200);
+    const groups = Object.keys(response.body.attributes.permissions);
+    assert.ok(groups.includes('startup'));
+    assert.deepEqual(groups.filter((group) => group.startsWith('ext.')), []);
 });
 
 test('the owner adds a variable', async () => {
@@ -80,7 +89,7 @@ test('the owner adds a variable', async () => {
     token = response.body.data.id;
 });
 
-test('a subuser with the read permission sees variables but cannot change them', async () => {
+test('a subuser with startup.read sees variables but cannot change them', async () => {
     const list = await call(reader, 'GET', base());
     assert.equal(list.status, 200);
     assert.deepEqual(list.body.data.map((item) => [item.key, item.value]), [['API_TOKEN', 'abc 123=xyz']]);
@@ -91,7 +100,7 @@ test('a subuser with the read permission sees variables but cannot change them',
     assert.equal((await call(owner, 'GET', base())).body.data[0].value, 'abc 123=xyz');
 });
 
-test('a subuser with the update permission, and an administrator, can change variables', async () => {
+test('a subuser with startup.update, and an administrator, can change variables', async () => {
     const created = await call(editor, 'POST', base(), { key: 'REGION', value: 'eu' });
     assert.equal(created.status, 201, JSON.stringify(created.body));
 

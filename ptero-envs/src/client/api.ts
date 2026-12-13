@@ -1,8 +1,11 @@
 import { http } from '@pterodactyl/sdk';
 
-/** Subuser permissions the extension registers. The server owner and administrators hold both. */
-export const READ_PERMISSION = 'ext.ptero-envs.read';
-export const UPDATE_PERMISSION = 'ext.ptero-envs.update';
+/**
+ * The Panel's own startup permissions, the ones that cover the egg's variables. The server owner
+ * and administrators hold both.
+ */
+export const READ_PERMISSION = 'startup.read';
+export const UPDATE_PERMISSION = 'startup.update';
 
 export const MAX_NAME_LENGTH = 128;
 export const MAX_VALUE_LENGTH = 4096;

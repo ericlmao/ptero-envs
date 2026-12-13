@@ -73,15 +73,15 @@ test('lists the custom variables of the server with their values', async () => {
     expect(api.fetchVariables).toHaveBeenCalledWith(SERVER_UUID);
 });
 
-test('shows nothing, and asks the server for nothing, without the read permission', () => {
-    const { container } = renderSection(createTestServer({ owner: false, permissions: ['startup.read', 'startup.update'] }));
+test('shows nothing, and asks the server for nothing, without the startup read permission', () => {
+    const { container } = renderSection(createTestServer({ owner: false, permissions: ['control.console', 'startup.update'] }));
 
     expect(container.textContent).toBe('');
     expect(api.fetchVariables).not.toHaveBeenCalled();
 });
 
 test('is read-only for a subuser who may only see the variables', async () => {
-    renderSection(createTestServer({ owner: false, permissions: [api.READ_PERMISSION] }));
+    renderSection(createTestServer({ owner: false, permissions: ['startup.read'] }));
 
     const input = (await screen.findByDisplayValue('secret')) as HTMLInputElement;
     expect(input.readOnly).toBe(true);

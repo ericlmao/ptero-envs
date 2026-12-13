@@ -57,9 +57,9 @@ echo json_encode([
     'egg_variables' => $egg->variables()->pluck('env_variable')->all(),
     'owner' => $token($owner),
     'admin' => $token(User::factory()->create(['root_admin' => true])),
-    'reader' => $subuser(['ext.ptero-envs.read']),
-    'editor' => $subuser(['ext.ptero-envs.read', 'ext.ptero-envs.update']),
-    'startup_only' => $subuser(['startup.read', 'startup.update']),
+    'reader' => $subuser(['startup.read']),
+    'editor' => $subuser(['startup.read', 'startup.update']),
+    'no_startup' => $subuser(['control.console', 'file.read']),
     'stranger' => $token(User::factory()->create(['root_admin' => false])),
     'node_token' => $node->daemon_token_id.'.'.$node->getDecryptedKey(),
 ], JSON_PRETTY_PRINT)."\n";
