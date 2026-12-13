@@ -199,7 +199,7 @@ function Section({ serverUuid, editable }: { serverUuid: string; editable: boole
         <section aria-labelledby={'ptero-envs-heading'}>
             <div
                 className={
-                    'penv:mt-8 penv:mb-2 penv:flex penv:flex-wrap penv:items-end penv:justify-between penv:gap-x-6 penv:gap-y-3'
+                    'penv:mt-8 penv:mb-4 penv:flex penv:flex-wrap penv:items-end penv:justify-between penv:gap-x-6 penv:gap-y-3'
                 }
             >
                 <div className={'penv:min-w-0'}>
